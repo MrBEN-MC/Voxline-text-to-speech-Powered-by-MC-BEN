@@ -1,0 +1,9 @@
+{
+  "name": "voxline-tts",
+  "version": "1.0.0",
+  "description": "Voxline — Unlimited browser text to speech reader powered by MC BEN, with customizable voice, speed, pitch, volume, and segment pacing.",
+  "scripts": {
+    "test": "node tts-engine.test.js"
+  },
+  "license": "MIT"
+}

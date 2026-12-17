@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voxline | Powered by MC BEN</title>
+    <meta
+      name="description"
+      content="Paste unlimited text, customize voice, speed, pitch, volume, and sentence pacing, and listen aloud locally in your browser."
+    />
+    <meta property="og:title" content="Voxline | Powered by MC BEN" />
+    <meta
+      property="og:description"
+      content="Unlimited length text to speech workspace with live chunk playback, voice controls, and local privacy."
+    />
+    <meta property="og:type" content="website" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181818'/%3E%3Cpath d='M9 12v8m4.5-11v14m4.5-9v4m4.5-7v10' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link button-sm">Skip to content</a>
+
+    <div class="nav-wrapper">
+      <nav class="floating-nav" aria-label="Primary navigation">
+        <a href="#studio" class="brand-link title-4">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 256 256"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M48 96v64m40-96v128m40-104v80m40-120v160m40-112v64"
+              stroke="currentColor"
+              stroke-width="20"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>Voxline</span>
+        </a>
+
+        <ul class="nav-links">
+          <li>
+            <a href="#studio" class="nav-link title-4 is-active" data-nav-target="studio">Studio</a>
+          </li>
+          <li>
+            <a href="#how-it-works" class="nav-link title-4" data-nav-target="how-it-works">How it works</a>
+          </li>
+          <li>
+            <a href="#faq" class="nav-link title-4" data-nav-target="faq">Questions</a>
+          </li>
+        </ul>
+
+        <a href="#studio" class="nav-cta button-sm">Start listening</a>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Open navigation menu"
+        >
+          <span class="menu-lines" aria-hidden="true">
+            <span class="menu-line menu-line-top"></span>
+            <span class="menu-line menu-line-bottom"></span>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="mobile-panel" id="mobile-menu" aria-hidden="true">
+      <ul class="mobile-nav-list">
+        <li class="mobile-nav-item">
+          <a href="#studio" class="mobile-nav-link heading-5">Studio</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="#how-it-works" class="mobile-nav-link heading-5">How it works</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="#tagline" class="mobile-nav-link heading-5">Why local speech</a>
+        </li>
+        <li class="mobile-nav-item">
+          <a href="#faq" class="mobile-nav-link heading-5">Questions</a>
+        </li>
+      </ul>
+    </div>
+
+    <main id="main-content">
+      <section class="hero-section" id="studio" aria-labelledby="hero-title">
+        <div class="container">
+          <header class="hero-header">
+            <div class="hero-badge caption-4">
+              <svg width="14" height="14" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                <path
+                  d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64m28-92a88 88 0 0 1 0 120"
+                  stroke="currentColor"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Voxline · Powered by MC BEN</span>
+            </div>
+
+            <h1 id="hero-title" class="hero-heading heading-1">
+              Paste any text.<br />
+              Listen with full control.
+            </h1>
+
+            <p class="hero-subheading body-3">
+              Read short notes or entire books aloud right in your browser.<br />
+              No word cap, custom voice pacing, and zero server uploads.
+            </p>
+          </header>
+
+          <div class="studio-shell">
+            <!-- Left Panel: Text Editor & Playback -->
+            <div class="studio-panel">
+              <div class="panel-header">
+                <h2 class="title-2" style="margin: 0;">Script input</h2>
+
+                <div class="toolbar-group">
+                  <button type="button" class="btn btn-secondary button-sm" id="btn-paste">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M160 40h40a8 8 0 0 1 8 8v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <rect
+                        x="88"
+                        y="24"
+                        width="80"
+                        height="40"
+                        rx="8"
+                        stroke="currentColor"
+                        stroke-width="18"
+                      />
+                    </svg>
+                    <span>Paste text</span>
+                  </button>
+
+                  <label class="btn btn-secondary button-sm" for="file-upload">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M88 96l40-40 40 40m-40-40v112m88 8v24a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8v-24"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Load file</span>
+                  </label>
+                  <input
+                    id="file-upload"
+                    type="file"
+                    accept=".txt,.md,text/plain,text/markdown"
+                    class="file-input-hidden"
+                  />
+
+                  <button type="button" class="btn btn-ghost button-sm" id="btn-sample">
+                    <span>Load sample</span>
+                  </button>
+
+                  <button type="button" class="btn btn-ghost button-sm" id="btn-clear">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M216 56H40m64 48v64m48-64v64m40-112v144a8 8 0 0 1-8 8H72a8 8 0 0 1-8-8V56m24 0V40a16 16 0 0 1 16-16h48a16 16 0 0 1 16 16v16"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="editor-wrap">
+                <label for="speech-input" class="file-input-hidden">Text to read aloud</label>
+                <textarea
+                  id="speech-input"
+                  class="speech-textarea"
+                  placeholder="Paste any article, script, notes, or full document here. There is no word or character limit."
+                  spellcheck="true"
+                ></textarea>
+              </div>
+
+              <div class="stats-grid" aria-label="Text statistics">
+                <div class="stat-card">
+                  <span class="stat-label caption-4">Words</span>
+                  <span class="stat-value title-3 mono-value" id="stat-words">0</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label caption-4">Characters</span>
+                  <span class="stat-value title-3 mono-value" id="stat-chars">0</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label caption-4">Segments</span>
+                  <span class="stat-value title-3 mono-value" id="stat-chunks">0</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label caption-4">Estimated time</span>
+                  <span class="stat-value title-3 mono-value" id="stat-duration">0s</span>
+                </div>
+              </div>
+
+              <div id="status-banner" class="status-banner caption-1" role="status" hidden>
+                <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;">
+                  <circle cx="128" cy="128" r="96" stroke="currentColor" stroke-width="18" />
+                  <path d="M128 80v56m0 40v4" stroke="currentColor" stroke-width="20" stroke-linecap="round" />
+                </svg>
+                <span id="status-message"></span>
+              </div>
+
+              <!-- Playback Dock -->
+              <div class="playback-dock">
+                <div class="playback-actions">
+                  <button type="button" class="btn btn-primary button-md" id="btn-play">
+                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true" id="icon-play">
+                      <path
+                        d="M72 48l136 80-136 80V48z"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linejoin="round"
+                        fill="currentColor"
+                      />
+                    </svg>
+                    <span id="btn-play-label">Play audio</span>
+                  </button>
+
+                  <button type="button" class="btn btn-secondary button-md" id="btn-pause" disabled>
+                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <rect x="64" y="48" width="44" height="160" rx="8" fill="currentColor" />
+                      <rect x="148" y="48" width="44" height="160" rx="8" fill="currentColor" />
+                    </svg>
+                    <span>Pause</span>
+                  </button>
+
+                  <button type="button" class="btn btn-ghost button-md" id="btn-stop" disabled>
+                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <rect x="56" y="56" width="144" height="144" rx="12" fill="currentColor" />
+                    </svg>
+                    <span>Stop</span>
+                  </button>
+
+                  <button type="button" class="btn btn-ghost button-sm" id="btn-prev" disabled aria-label="Previous segment">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M56 56v144M200 56l-112 72 112 72V56z"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Previous</span>
+                  </button>
+
+                  <button type="button" class="btn btn-ghost button-sm" id="btn-next" disabled aria-label="Next segment">
+                    <span>Next</span>
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M200 56v144M56 56l112 72-112 72V56z"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="progress-row">
+                  <div class="progress-meta caption-4">
+                    <span id="playback-state-label">Ready to read</span>
+                    <span class="mono-value" id="chunk-progress-label">Segment 0 of 0</span>
+                  </div>
+                  <div
+                    class="progress-track"
+                    id="progress-track"
+                    role="progressbar"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                    aria-label="Speech playback progress"
+                  >
+                    <div class="progress-fill" id="progress-fill"></div>
+                  </div>
+                </div>
+
+                <div class="live-reader-box" aria-live="polite">
+                  <div class="empty-state" id="reader-empty-state">
+                    <span class="title-4" style="color: var(--text-primary);">Getting started</span>
+                    <span class="body-6">
+                      Paste your text above, upload a plain text or Markdown file, or load the sample script, then press Play audio.
+                    </span>
+                  </div>
+
+                  <div class="active-state" id="reader-active-state" hidden>
+                    <div class="live-reader-label caption-4">
+                      <span>Current spoken segment</span>
+                      <span class="mono-value" id="active-segment-badge">1</span>
+                    </div>
+                    <p class="live-reader-text body-3" id="active-segment-text"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Customization Controls -->
+            <aside class="studio-panel" aria-label="Voice customization">
+              <div class="panel-header">
+                <div style="display: inline-flex; align-items: center; gap: var(--space-75);">
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                    <path
+                      d="M128 112v104m0-176v40m72 80v56m0-176v88M56 152v64m0-176v80M32 120h48m24-40h48m24 80h48"
+                      stroke="currentColor"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <h2 class="title-2" style="margin: 0;">Voice customization</h2>
+                </div>
+
+                <button type="button" class="btn btn-ghost button-sm" id="btn-reset-settings">
+                  <span>Reset</span>
+                </button>
+              </div>
+
+              <div class="controls-stack">
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="language-filter" class="control-label title-4">Language filter</label>
+                    <span class="caption-4 mono-value" id="voice-count-readout">0 voices</span>
+                  </div>
+                  <select id="language-filter" class="select-field">
+                    <option value="all">All available languages</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="voice-select" class="control-label title-4">Voice</label>
+                  </div>
+                  <div id="voice-skeleton" class="skeleton-block" aria-hidden="true"></div>
+                  <div id="voice-select-wrap" class="voice-select-wrap" hidden>
+                    <select id="voice-select" class="select-field"></select>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="rate-slider" class="control-label title-4">Speaking speed</label>
+                    <span class="control-readout title-4 mono-value" id="rate-readout">1.00x</span>
+                  </div>
+                  <input
+                    id="rate-slider"
+                    type="range"
+                    min="0.5"
+                    max="2.0"
+                    step="0.05"
+                    value="1.0"
+                    class="range-slider"
+                  />
+                  <div class="chip-row" aria-label="Speed presets">
+                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="0.8">0.8x</button>
+                    <button type="button" class="btn btn-chip button-xsm rate-preset is-selected" data-rate="1.0">1.0x</button>
+                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.25">1.25x</button>
+                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.5">1.5x</button>
+                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.75">1.75x</button>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="pitch-slider" class="control-label title-4">Voice pitch</label>
+                    <span class="control-readout title-4 mono-value" id="pitch-readout">1.00</span>
+                  </div>
+                  <input
+                    id="pitch-slider"
+                    type="range"
+                    min="0.5"
+                    max="2.0"
+                    step="0.05"
+                    value="1.0"
+                    class="range-slider"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="volume-slider" class="control-label title-4">Volume</label>
+                    <span class="control-readout title-4 mono-value" id="volume-readout">100%</span>
+                  </div>
+                  <input
+                    id="volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value="1"
+                    class="range-slider"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="pause-slider" class="control-label title-4">Pause between segments</label>
+                    <span class="control-readout title-4 mono-value" id="pause-readout">150ms</span>
+                  </div>
+                  <input
+                    id="pause-slider"
+                    type="range"
+                    min="0"
+                    max="800"
+                    step="50"
+                    value="150"
+                    class="range-slider"
+                  />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="chunk-size-select" class="control-label title-4">Segment length</label>
+                    <span class="caption-5" style="color: var(--text-muted);">Keeps long texts reliable</span>
+                  </div>
+                  <select id="chunk-size-select" class="select-field">
+                    <option value="160">Short segments (160 chars)</option>
+                    <option value="220" selected>Balanced segments (220 chars)</option>
+                    <option value="280">Long segments (280 chars)</option>
+                  </select>
+                </div>
+
+                <label class="toggle-row" for="clean-markdown-toggle">
+                  <div>
+                    <div class="title-4">Clean Markdown formatting</div>
+                    <div class="caption-4" style="color: var(--text-muted);">
+                      Skips heading hashes and table dividers aloud
+                    </div>
+                  </div>
+                  <input type="checkbox" id="clean-markdown-toggle" class="toggle-checkbox" checked />
+                </label>
+
+                <button type="button" class="btn btn-secondary button-sm" id="btn-test-voice">
+                  <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                    <path
+                      d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64"
+                      stroke="currentColor"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Preview selected voice</span>
+                </button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section-block scroll-reveal" id="how-it-works" aria-labelledby="how-title">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-eyebrow caption-3">HOW IT WORKS</span>
+            <h2 id="how-title" class="section-title heading-3">
+              Built to read long scripts without stopping halfway.
+            </h2>
+            <p class="section-desc body-3">
+              Browsers often drop speech output after a few hundred characters. Voxline splits unlimited text along natural sentences so long reads play cleanly from start to finish.
+            </p>
+          </header>
+
+          <div class="cards-grid-3">
+            <article class="info-card">
+              <div class="card-icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none">
+                  <path
+                    d="M160 40h40a8 8 0 0 1 8 8v168a8 8 0 0 1-8 8H56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8h40"
+                    stroke="currentColor"
+                    stroke-width="18"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <rect x="88" y="24" width="80" height="40" rx="8" stroke="currentColor" stroke-width="18" />
+                </svg>
+              </div>
+              <h3 class="card-title title-2">Paste or load any file</h3>
+              <p class="card-body body-6">
+                Drop in notes, essays, or full Markdown documents. Word and duration counters update live with zero character caps.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <div class="card-icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none">
+                  <path
+                    d="M128 112v104m0-176v40m72 80v56m0-176v88M56 152v64m0-176v80M32 120h48m24-40h48m24 80h48"
+                    stroke="currentColor"
+                    stroke-width="18"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <h3 class="card-title title-2">Tune voice and pacing</h3>
+              <p class="card-body body-6">
+                Pick from every voice installed on your device, adjust speed, pitch, volume, and sentence pause gaps, and save preferences locally.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <div class="card-icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 256 256" fill="none">
+                  <path
+                    d="M72 48l136 80-136 80V48z"
+                    stroke="currentColor"
+                    stroke-width="18"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <h3 class="card-title title-2">Play, pause, or jump</h3>
+              <p class="card-body body-6">
+                Follow the active sentence live, step backward or forward by segment, or click anywhere on the progress bar to resume.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- B11 Mandatory Tagline Reveal Section -->
+      <section class="tagline-section" id="tagline" aria-labelledby="tagline-heading">
+        <div class="container">
+          <div class="tagline-container">
+            <h2 id="tagline-heading" class="tagline-text heading-2" data-reveal-words>
+              Paste as much as you want.<br />
+              Shape every voice parameter.<br />
+              Keep every word private on your own machine.
+            </h2>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section-block scroll-reveal" id="faq" aria-labelledby="faq-title">
+        <div class="container">
+          <header class="section-header">
+            <span class="section-eyebrow caption-3">QUESTIONS</span>
+            <h2 id="faq-title" class="section-title heading-3">Common questions</h2>
+            <p class="section-desc body-3">
+              Practical answers on voice availability, unlimited length handling, and browser behavior.
+            </p>
+          </header>
+
+          <div class="faq-list">
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>Is there any word or character limit?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                No limit is enforced by the editor. Long documents are split along sentence boundaries and queued sequentially so browsers read thousands of words reliably without cutting off mid paragraph.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>Does my text leave my computer?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                Your pasted text stays inside your browser. Voxline uses your device Web Speech API voices and saves draft text and sliders locally in browser storage with zero backend requests.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>How can I get more natural voices?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                Voices come from your operating system and browser. On macOS, you can download Enhanced or Premium voices under System Settings, Accessibility, Spoken Content, and reload this page to select them.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>Can I adjust speed or voice while reading?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                Yes. Moving speaking speed, pitch, volume, or switching voices while playing restarts the active segment cleanly with your new settings and continues through the rest of the text.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>Can I upload Markdown or text files directly?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                Yes. Click Load file to open any plain text or Markdown file from disk. With Clean Markdown formatting enabled, heading markers, bold stars, and table lines are stripped automatically before speaking.
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-trigger title-3" aria-expanded="false">
+                <span>Which keyboard shortcuts are supported?</span>
+                <svg class="faq-caret" width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                  <path d="M48 96l80 80 80-80" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="faq-answer body-6" hidden>
+                When the text box is not focused, press Space to play or pause, Escape to stop, Left arrow for the previous segment, and Right arrow for the next segment.
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-card">
+          <div class="caption-2" style="color: var(--text-muted);">
+            Voxline local text to speech reader · Powered by MC BEN. Runs entirely inside your browser.
+          </div>
+
+          <div class="footer-links">
+            <button type="button" class="btn btn-ghost button-sm" data-dialog-open="privacy-dialog">
+              Privacy policy
+            </button>
+            <button type="button" class="btn btn-ghost button-sm" data-dialog-open="terms-dialog">
+              Terms of use
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="privacy-dialog" class="info-dialog" aria-labelledby="privacy-title">
+      <div class="dialog-header">
+        <h2 id="privacy-title" class="title-2" style="margin: 0;">Privacy policy</h2>
+        <button type="button" class="btn btn-ghost button-sm" data-dialog-close>Close</button>
+      </div>
+      <div class="dialog-body body-6">
+        <p style="margin: 0;">
+          Voxline, powered by MC BEN, processes all pasted text, uploaded files, and voice settings locally on your device through your browser Web Speech API. No application server receives or stores your content.
+        </p>
+        <p style="margin: 0;">
+          Draft text and voice preferences are stored solely in your browser local storage so you can continue where you left off. Clipboard reading and file loading occur only when you click Paste text or Load file.
+        </p>
+        <p style="margin: 0;">
+          If you select an online browser voice rather than an offline system voice, your browser vendor speech service may process that audio request according to its own privacy policy.
+        </p>
+        <div style="padding-top: var(--space-75);">
+          <a href="privacy.html" class="btn btn-secondary button-sm">Open full privacy page</a>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="terms-dialog" class="info-dialog" aria-labelledby="terms-title">
+      <div class="dialog-header">
+        <h2 id="terms-title" class="title-2" style="margin: 0;">Terms of use</h2>
+        <button type="button" class="btn btn-ghost button-sm" data-dialog-close>Close</button>
+      </div>
+      <div class="dialog-body body-6">
+        <p style="margin: 0;">
+          Voxline, powered by MC BEN, is provided as a local browser utility for personal reading, accessibility, and script review.
+        </p>
+        <p style="margin: 0;">
+          Available voices, accent options, and offline playback support depend on your operating system and browser speech engine.
+        </p>
+      </div>
+    </dialog>
+
+    <script defer src="tts-engine.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>

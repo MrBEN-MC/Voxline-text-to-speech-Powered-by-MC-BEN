@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy | Voxline Powered by MC BEN</title>
+    <meta
+      name="description"
+      content="Privacy policy for Voxline, powered by MC BEN, detailing local text processing, browser storage, clipboard permissions, and Web Speech API usage."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181818'/%3E%3Cpath d='M9 12v8m4.5-11v14m4.5-9v4m4.5-7v10' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link button-sm">Skip to content</a>
+
+    <div class="nav-wrapper">
+      <nav class="floating-nav" aria-label="Primary navigation">
+        <a href="index.html" class="brand-link title-4">
+          <svg width="20" height="20" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+            <path
+              d="M48 96v64m40-96v128m40-104v80m40-120v160m40-112v64"
+              stroke="currentColor"
+              stroke-width="20"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>Voxline</span>
+        </a>
+
+        <a href="index.html" class="nav-cta button-sm">Back to reader</a>
+      </nav>
+    </div>
+
+    <main id="main-content">
+      <section class="hero-section">
+        <div class="container">
+          <header class="hero-header">
+            <div class="hero-badge caption-4">
+              <span>Voxline · Powered by MC BEN</span>
+            </div>
+            <h1 class="hero-heading heading-1">Privacy policy</h1>
+            <p class="hero-subheading body-3">
+              Clear rules on how your text, files, and voice preferences are handled.<br />
+              Effective December 2026.
+            </p>
+          </header>
+
+          <div class="cards-grid-3" style="grid-template-columns: minmax(0, 1fr); max-width: 780px;">
+            <article class="info-card">
+              <h2 class="card-title title-2">Local text processing</h2>
+              <p class="card-body body-6">
+                Voxline runs entirely inside your browser as a static client application. No backend server exists to receive, store, analyze, or log any text you paste or type into the editor.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2 class="card-title title-2">Browser storage on your device</h2>
+              <p class="card-body body-6">
+                Your current script draft and voice settings such as selected voice, speaking speed, pitch, volume, pause timing, and segment length are saved locally in your browser storage. Clicking Clear deletes your saved draft immediately, and Reset restores default voice preferences.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2 class="card-title title-2">Clipboard and uploaded files</h2>
+              <p class="card-body body-6">
+                Clipboard contents are read only when you click Paste text and grant browser permission. Plain text and Markdown files opened through Load file are read locally inside browser memory and never uploaded anywhere.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2 class="card-title title-2">Browser speech engine and network voices</h2>
+              <p class="card-body body-6">
+                Speech output uses the built in Web Speech API provided by Safari, Chrome, or Edge. Offline operating system voices process audio locally on your machine. If you select a cloud hosted voice marked by your browser vendor, that browser provider may process speech synthesis according to its own privacy policy.
+              </p>
+            </article>
+
+            <article class="info-card">
+              <h2 class="card-title title-2">No tracking or analytics</h2>
+              <p class="card-body body-6">
+                Voxline includes no advertising trackers, analytics scripts, or account cookies. Font files for Geist and Geist Mono load from Google Fonts when your browser fetches the page.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-card">
+          <div class="caption-2" style="color: var(--text-muted);">
+            Voxline local text to speech reader · Powered by MC BEN.
+          </div>
+          <div class="footer-links">
+            <a href="index.html" class="btn btn-secondary button-sm">Return to Voxline</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
