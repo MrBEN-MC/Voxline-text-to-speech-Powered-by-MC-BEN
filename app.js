@@ -933,6 +933,10 @@
         window.speechSynthesis.cancel();
       }
     });
+
+    document.addEventListener('contextmenu', function (event) {
+      event.preventDefault();
+    }, true);
   }
 
   function initThumbOnlySliders() {
@@ -1198,7 +1202,7 @@
     }
 
     curtain.addEventListener('click', dismissIntro);
-    window.setTimeout(dismissIntro, 860);
+    window.setTimeout(dismissIntro, 2400);
   }
 
   function initTaglineWave() {
