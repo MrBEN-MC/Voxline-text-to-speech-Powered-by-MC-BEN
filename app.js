@@ -18,7 +18,7 @@
   var SAMPLE_TEXT = [
     'Welcome to Voxline, powered by MC BEN. You can paste notes, articles, technical reports, or complete books here with no word or character cap.',
     'Long documents are divided cleanly along natural sentence breaks so your browser reads every paragraph from start to finish without cutting off.',
-    'Use the controls on the right to choose any voice installed on your system, adjust speaking speed, fine tune pitch and volume, and control pause timing between segments.'
+    'Use the voice controls on the left to choose any voice installed on your system, adjust speaking speed, fine tune pitch and volume, and control pause timing between segments.'
   ].join('\n\n');
 
   var dom = {
@@ -45,8 +45,13 @@
     progressFill: document.getElementById('progress-fill'),
     readerEmptyState: document.getElementById('reader-empty-state'),
     readerActiveState: document.getElementById('reader-active-state'),
+    subtitleCarousel: document.getElementById('subtitle-carousel'),
+    subtitlePrevCard: document.getElementById('subtitle-prev-card'),
+    subtitleNextCard: document.getElementById('subtitle-next-card'),
+    prevSegmentText: document.getElementById('prev-segment-text'),
     activeSegmentBadge: document.getElementById('active-segment-badge'),
     activeSegmentText: document.getElementById('active-segment-text'),
+    nextSegmentText: document.getElementById('next-segment-text'),
     languageFilter: document.getElementById('language-filter'),
     voiceCountReadout: document.getElementById('voice-count-readout'),
     voiceSkeleton: document.getElementById('voice-skeleton'),
@@ -65,6 +70,12 @@
     cleanMarkdownToggle: document.getElementById('clean-markdown-toggle'),
     btnResetSettings: document.getElementById('btn-reset-settings'),
     btnTestVoice: document.getElementById('btn-test-voice'),
+    taglineWavePanel: document.getElementById('tagline-wave-panel'),
+    taglineWaveBars: document.getElementById('tagline-wave-bars'),
+    waveStatusLabel: document.getElementById('wave-status-label'),
+    waveRateChip: document.getElementById('wave-rate-chip'),
+    wavePitchChip: document.getElementById('wave-pitch-chip'),
+    waveVolumeChip: document.getElementById('wave-volume-chip'),
     menuToggle: document.getElementById('menu-toggle'),
     mobileMenu: document.getElementById('mobile-menu')
   };
@@ -75,6 +86,7 @@
     filteredVoices: [],
     chunks: [],
     currentChunkIndex: 0,
+    lastRenderedIndex: -1,
     playback: 'idle', // 'idle' | 'playing' | 'paused'
     sessionToken: 0,
     nextTimerId: null,
@@ -208,13 +220,37 @@
       dom.chunkProgressLabel.textContent = 'Segment 0 of 0';
       dom.progressFill.style.transform = 'scaleX(0)';
       dom.progressTrack.setAttribute('aria-valuenow', '0');
+      state.lastRenderedIndex = -1;
     } else {
       dom.readerEmptyState.hidden = true;
       dom.readerActiveState.hidden = false;
       var activeIndex = clamp(state.currentChunkIndex, 0, total - 1);
       var currentNumber = activeIndex + 1;
+
+      var prevChunk = activeIndex > 0 ? state.chunks[activeIndex - 1] : null;
+      var nextChunk = activeIndex < total - 1 ? state.chunks[activeIndex + 1] : null;
+
+      dom.prevSegmentText.textContent = prevChunk ? prevChunk.text : 'Beginning of script';
+      dom.subtitlePrevCard.classList.toggle('is-placeholder', !prevChunk);
+      dom.subtitlePrevCard.disabled = !prevChunk;
+
       dom.activeSegmentBadge.textContent = currentNumber + ' of ' + total;
       dom.activeSegmentText.textContent = state.chunks[activeIndex].text;
+
+      dom.nextSegmentText.textContent = nextChunk ? nextChunk.text : 'End of script';
+      dom.subtitleNextCard.classList.toggle('is-placeholder', !nextChunk);
+      dom.subtitleNextCard.disabled = !nextChunk;
+
+      if (state.lastRenderedIndex !== -1 && state.lastRenderedIndex !== activeIndex && dom.subtitleCarousel) {
+        var animClass = activeIndex > state.lastRenderedIndex
+          ? 'is-animating-forward'
+          : 'is-animating-backward';
+        dom.subtitleCarousel.classList.remove('is-animating-forward', 'is-animating-backward');
+        void dom.subtitleCarousel.offsetWidth;
+        dom.subtitleCarousel.classList.add(animClass);
+      }
+      state.lastRenderedIndex = activeIndex;
+
       dom.chunkProgressLabel.textContent = 'Segment ' + currentNumber + ' of ' + total;
 
       var progressFraction = state.playback === 'idle' && activeIndex === 0
@@ -248,6 +284,18 @@
     } else {
       dom.playbackStateLabel.textContent = 'Waiting for text';
     }
+
+    if (dom.taglineWavePanel) {
+      dom.taglineWavePanel.classList.toggle('is-live', isPlaying);
+      dom.taglineWavePanel.style.setProperty('--wave-rate', String(state.settings.rate));
+      if (dom.waveStatusLabel) {
+        dom.waveStatusLabel.textContent = isPlaying
+          ? 'Reading at ' + state.settings.rate.toFixed(2) + 'x'
+          : isPaused
+          ? 'Paused'
+          : 'Ambient pulse';
+      }
+    }
   }
 
   function syncSettingsUI() {
@@ -269,6 +317,13 @@
 
     dom.chunkSizeSelect.value = String(state.settings.maxChunkChars);
     dom.cleanMarkdownToggle.checked = Boolean(state.settings.cleanMarkdown);
+
+    if (dom.waveRateChip) dom.waveRateChip.textContent = state.settings.rate.toFixed(2) + 'x';
+    if (dom.wavePitchChip) dom.wavePitchChip.textContent = state.settings.pitch.toFixed(2);
+    if (dom.waveVolumeChip) dom.waveVolumeChip.textContent = Math.round(state.settings.volume * 100) + '%';
+    if (dom.taglineWavePanel) {
+      dom.taglineWavePanel.style.setProperty('--wave-rate', String(state.settings.rate));
+    }
   }
 
   function populateVoices() {
@@ -645,6 +700,21 @@
     dom.btnNext.addEventListener('click', function () {
       jumpToChunk(state.currentChunkIndex + 1);
     });
+    dom.subtitlePrevCard.addEventListener('click', function () {
+      if (state.currentChunkIndex > 0) {
+        jumpToChunk(state.currentChunkIndex - 1);
+      }
+    });
+    dom.subtitleNextCard.addEventListener('click', function () {
+      if (state.currentChunkIndex < state.chunks.length - 1) {
+        jumpToChunk(state.currentChunkIndex + 1);
+      }
+    });
+    if (dom.subtitleCarousel) {
+      dom.subtitleCarousel.addEventListener('animationend', function () {
+        dom.subtitleCarousel.classList.remove('is-animating-forward', 'is-animating-backward');
+      });
+    }
 
     dom.progressTrack.addEventListener('click', function (event) {
       if (!state.chunks.length) return;
@@ -869,7 +939,7 @@
         },
         { rootMargin: '-40% 0px -45% 0px' }
       );
-      ['studio', 'how-it-works', 'faq'].forEach(function (id) {
+      ['studio', 'how-it-works', 'user-guide', 'faq'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) navObserver.observe(el);
       });
@@ -945,7 +1015,61 @@
     requestUpdate();
   }
 
+  function initIntroAnimation() {
+    var curtain = document.getElementById('intro-curtain');
+    var root = document.documentElement;
+    if (!curtain || !root.classList.contains('has-intro-anim')) {
+      root.classList.add('intro-done');
+      return;
+    }
+
+    var dismissed = false;
+    function dismissIntro() {
+      if (dismissed) return;
+      dismissed = true;
+      curtain.classList.add('is-leaving');
+      window.setTimeout(function () {
+        root.classList.add('intro-done');
+      }, 100);
+      window.setTimeout(function () {
+        curtain.classList.add('is-gone');
+      }, 600);
+    }
+
+    curtain.addEventListener('click', dismissIntro);
+    window.setTimeout(dismissIntro, 860);
+  }
+
+  function initTaglineWave() {
+    if (!dom.taglineWaveBars) return;
+    var barCount = 28;
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < barCount; i++) {
+      var bar = document.createElement('span');
+      bar.className = 'voice-wave-bar';
+      // Symmetrical acoustic envelope peaking near the center
+      var centerDist = Math.abs(i - (barCount - 1) / 2) / ((barCount - 1) / 2);
+      var envelope = 1 - centerDist * 0.52;
+      var harmonic = 0.72 + 0.28 * Math.sin(i * 1.15);
+      var minScale = (0.12 + 0.08 * envelope).toFixed(2);
+      var midScale = Math.min(0.84, 0.26 + 0.54 * envelope * harmonic).toFixed(2);
+      var peakScale = Math.min(1.0, 0.42 + 0.58 * envelope * harmonic).toFixed(2);
+      var delayMs = -Math.round((i * 135) % 1650);
+      var cycleMs = 1380 + (i % 5) * 140;
+
+      bar.style.setProperty('--bar-min', minScale);
+      bar.style.setProperty('--bar-mid', midScale);
+      bar.style.setProperty('--bar-peak', peakScale);
+      bar.style.setProperty('--bar-delay', delayMs + 'ms');
+      bar.style.setProperty('--wave-cycle', cycleMs + 'ms');
+      fragment.appendChild(bar);
+    }
+    dom.taglineWaveBars.appendChild(fragment);
+  }
+
   function init() {
+    initIntroAnimation();
+    initTaglineWave();
     if (!state.speechSupported) {
       showStatus('Speech playback is not supported in this browser. Open this file in Safari, Chrome, or Edge.', true);
     }
