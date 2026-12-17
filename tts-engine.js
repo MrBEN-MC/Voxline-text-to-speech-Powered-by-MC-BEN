@@ -225,12 +225,113 @@
       .replace(/^-{3,}$/gm, '');
   }
 
+  function normalizeLangTag(lang) {
+    return String(lang || '').trim().replace(/_/g, '-').toLowerCase();
+  }
+
+  var NOVELTY_VOICE_RE = /\b(bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  var PREFERRED_EN_US_NAMES = [
+    'samantha',
+    'google us english',
+    'microsoft aria',
+    'microsoft jenny',
+    'microsoft guy',
+    'microsoft ava',
+    'microsoft andrew',
+    'alex',
+    'ava',
+    'allison',
+    'aaron',
+    'nicky',
+    'victoria'
+  ];
+
+  function scoreVoiceForDefault(voice) {
+    var lang = normalizeLangTag(voice && voice.lang);
+    var lowerName = String((voice && voice.name) || '').trim().toLowerCase();
+    var score = 0;
+
+    if (lang === 'en-us' || lang.indexOf('en-us-') === 0) {
+      score += 10000;
+    } else if (lang === 'en' || lang.indexOf('en-') === 0) {
+      score += 5000;
+    }
+
+    if (voice && voice.default) {
+      if (lang === 'en-us' || lang.indexOf('en-us-') === 0) {
+        score += 1000;
+      } else if (lang === 'en' || lang.indexOf('en-') === 0) {
+        score += 500;
+      } else {
+        score += 50;
+      }
+    }
+
+    for (var i = 0; i < PREFERRED_EN_US_NAMES.length; i++) {
+      if (lowerName.indexOf(PREFERRED_EN_US_NAMES[i]) !== -1) {
+        score += 400 - i * 10;
+        break;
+      }
+    }
+
+    if (!NOVELTY_VOICE_RE.test(lowerName)) {
+      score += 100;
+    }
+
+    if (voice && voice.localService) {
+      score += 20;
+    }
+
+    return score;
+  }
+
+  /**
+   * Selects the best default voice, prioritizing United States English (en-US)
+   * before general English or browser defaults.
+   */
+  function pickPreferredVoice(voices) {
+    if (!Array.isArray(voices) || !voices.length) {
+      return null;
+    }
+    var best = voices[0];
+    var bestScore = scoreVoiceForDefault(best);
+    for (var i = 1; i < voices.length; i++) {
+      var candidate = voices[i];
+      var candidateScore = scoreVoiceForDefault(candidate);
+      if (candidateScore > bestScore) {
+        best = candidate;
+        bestScore = candidateScore;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Snaps a raw numeric value to a slider's step increment within [min, max].
+   */
+  function snapRangeValue(raw, min, max, step) {
+    var safeMin = typeof min === 'number' && !isNaN(min) ? min : 0;
+    var safeMax = typeof max === 'number' && !isNaN(max) ? max : 100;
+    var safeStep = typeof step === 'number' && step > 0 ? step : 1;
+    var numeric = typeof raw === 'number' && !isNaN(raw) ? raw : safeMin;
+    var clamped = Math.min(safeMax, Math.max(safeMin, numeric));
+    var stepsFromMin = Math.round((clamped - safeMin) / safeStep);
+    var snapped = Math.min(safeMax, Math.max(safeMin, safeMin + stepsFromMin * safeStep));
+    var stepStr = String(safeStep);
+    var dotIdx = stepStr.indexOf('.');
+    var decimals = dotIdx === -1 ? 0 : stepStr.length - dotIdx - 1;
+    return Number(snapped.toFixed(decimals));
+  }
+
   return {
     DEFAULT_MAX_CHUNK_CHARS: DEFAULT_MAX_CHUNK_CHARS,
     splitTextIntoChunks: splitTextIntoChunks,
     countWords: countWords,
     formatDurationSeconds: formatDurationSeconds,
     computeTextStats: computeTextStats,
-    sanitizeMarkdownForSpeech: sanitizeMarkdownForSpeech
+    sanitizeMarkdownForSpeech: sanitizeMarkdownForSpeech,
+    normalizeLangTag: normalizeLangTag,
+    pickPreferredVoice: pickPreferredVoice,
+    snapRangeValue: snapRangeValue
   };
 });

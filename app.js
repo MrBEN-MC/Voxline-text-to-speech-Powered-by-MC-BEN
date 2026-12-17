@@ -6,6 +6,7 @@
 
   var DEFAULT_SETTINGS = {
     voiceURI: '',
+    hasCustomVoice: false,
     languageFilter: 'all',
     rate: 1.0,
     pitch: 1.0,
@@ -18,7 +19,7 @@
   var SAMPLE_TEXT = [
     'Welcome to Voxline, powered by MC BEN. You can paste notes, articles, technical reports, or complete books here with no word or character cap.',
     'Long documents are divided cleanly along natural sentence breaks so your browser reads every paragraph from start to finish without cutting off.',
-    'Use the voice controls on the left to choose any voice installed on your system, adjust speaking speed, fine tune pitch and volume, and control pause timing between segments.'
+    'Use the voice controls on the right to choose any voice installed on your system, adjust speaking speed, fine tune pitch and volume, and control pause timing between segments.'
   ].join('\n\n');
 
   var dom = {
@@ -104,7 +105,8 @@
       }
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        if (typeof parsed.voiceURI === 'string') copy.voiceURI = parsed.voiceURI;
+        if (typeof parsed.hasCustomVoice === 'boolean') copy.hasCustomVoice = parsed.hasCustomVoice;
+        if (copy.hasCustomVoice && typeof parsed.voiceURI === 'string') copy.voiceURI = parsed.voiceURI;
         if (typeof parsed.languageFilter === 'string') copy.languageFilter = parsed.languageFilter;
         if (typeof parsed.rate === 'number') copy.rate = clamp(parsed.rate, 0.5, 2.0);
         if (typeof parsed.pitch === 'number') copy.pitch = clamp(parsed.pitch, 0.5, 2.0);
@@ -298,29 +300,59 @@
     }
   }
 
+  function syncSliderVisual(inputEl, numericValue, valueText) {
+    if (!inputEl) return;
+    inputEl.value = String(numericValue);
+    var control = document.querySelector('[data-slider-for="' + inputEl.id + '"]');
+    if (!control) return;
+    var min = parseFloat(inputEl.min);
+    var max = parseFloat(inputEl.max);
+    var span = max - min;
+    var pct = span > 0 ? clamp((numericValue - min) / span, 0, 1) : 0;
+    var fill = control.querySelector('[data-slider-fill]');
+    var thumb = control.querySelector('[data-slider-thumb]');
+    if (fill) {
+      fill.style.transform = 'scaleX(' + pct.toFixed(4) + ')';
+    }
+    if (thumb) {
+      thumb.style.left = (pct * 100).toFixed(4) + '%';
+      thumb.setAttribute('aria-valuenow', String(numericValue));
+      if (valueText) {
+        thumb.setAttribute('aria-valuetext', valueText);
+      }
+    }
+  }
+
   function syncSettingsUI() {
-    dom.rateSlider.value = String(state.settings.rate);
-    dom.rateReadout.textContent = state.settings.rate.toFixed(2) + 'x';
+    var rateText = state.settings.rate.toFixed(2) + 'x';
+    syncSliderVisual(dom.rateSlider, state.settings.rate, rateText);
+    dom.rateReadout.textContent = rateText;
     dom.ratePresets.forEach(function (btn) {
       var preset = parseFloat(btn.getAttribute('data-rate'));
       btn.classList.toggle('is-selected', Math.abs(preset - state.settings.rate) < 0.01);
     });
 
-    dom.pitchSlider.value = String(state.settings.pitch);
-    dom.pitchReadout.textContent = state.settings.pitch.toFixed(2);
+    var pitchText = state.settings.pitch.toFixed(2);
+    syncSliderVisual(dom.pitchSlider, state.settings.pitch, pitchText);
+    dom.pitchReadout.textContent = pitchText;
 
-    dom.volumeSlider.value = String(state.settings.volume);
-    dom.volumeReadout.textContent = Math.round(state.settings.volume * 100) + '%';
+    var volumeText = Math.round(state.settings.volume * 100) + '%';
+    syncSliderVisual(dom.volumeSlider, state.settings.volume, volumeText);
+    dom.volumeReadout.textContent = volumeText;
 
-    dom.pauseSlider.value = String(state.settings.pauseMs);
-    dom.pauseReadout.textContent = state.settings.pauseMs + 'ms';
+    var pauseText = state.settings.pauseMs + 'ms';
+    syncSliderVisual(dom.pauseSlider, state.settings.pauseMs, pauseText);
+    dom.pauseReadout.textContent = pauseText;
 
+    if (dom.languageFilter && dom.languageFilter.querySelector('option[value="' + state.settings.languageFilter + '"]')) {
+      dom.languageFilter.value = state.settings.languageFilter;
+    }
     dom.chunkSizeSelect.value = String(state.settings.maxChunkChars);
     dom.cleanMarkdownToggle.checked = Boolean(state.settings.cleanMarkdown);
 
-    if (dom.waveRateChip) dom.waveRateChip.textContent = state.settings.rate.toFixed(2) + 'x';
-    if (dom.wavePitchChip) dom.wavePitchChip.textContent = state.settings.pitch.toFixed(2);
-    if (dom.waveVolumeChip) dom.waveVolumeChip.textContent = Math.round(state.settings.volume * 100) + '%';
+    if (dom.waveRateChip) dom.waveRateChip.textContent = rateText;
+    if (dom.wavePitchChip) dom.wavePitchChip.textContent = pitchText;
+    if (dom.waveVolumeChip) dom.waveVolumeChip.textContent = volumeText;
     if (dom.taglineWavePanel) {
       dom.taglineWavePanel.style.setProperty('--wave-rate', String(state.settings.rate));
     }
@@ -414,7 +446,7 @@
     });
 
     if (!matched) {
-      var defaultVoice = state.filteredVoices.find(function (v) { return v.default; }) || state.filteredVoices[0];
+      var defaultVoice = window.TTSEngine.pickPreferredVoice(state.filteredVoices);
       if (defaultVoice) {
         state.settings.voiceURI = defaultVoice.voiceURI;
         dom.voiceSelect.value = defaultVoice.voiceURI;
@@ -427,8 +459,7 @@
     if (!state.voices.length) return null;
     var targetURI = state.settings.voiceURI;
     return state.voices.find(function (v) { return v.voiceURI === targetURI; }) ||
-      state.voices.find(function (v) { return v.default; }) ||
-      state.voices[0];
+      window.TTSEngine.pickPreferredVoice(state.voices);
   }
 
   function clearScheduledTimers() {
@@ -726,6 +757,9 @@
 
     dom.languageFilter.addEventListener('change', function () {
       state.settings.languageFilter = dom.languageFilter.value;
+      if (state.settings.languageFilter === 'all' && !state.settings.hasCustomVoice) {
+        state.settings.voiceURI = '';
+      }
       renderFilteredVoices();
       saveSettings();
       scheduleLiveReapply();
@@ -733,6 +767,7 @@
 
     dom.voiceSelect.addEventListener('change', function () {
       state.settings.voiceURI = dom.voiceSelect.value;
+      state.settings.hasCustomVoice = true;
       saveSettings();
       scheduleLiveReapply();
     });
@@ -809,8 +844,9 @@
 
     // Keyboard shortcuts when editor or inputs are not focused
     document.addEventListener('keydown', function (event) {
-      var tag = document.activeElement ? document.activeElement.tagName : '';
-      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') {
+      var active = document.activeElement;
+      var tag = active ? active.tagName : '';
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || (active && active.getAttribute('role') === 'slider')) {
         return;
       }
       if (event.code === 'Space') {
@@ -896,6 +932,131 @@
       if (state.speechSupported) {
         window.speechSynthesis.cancel();
       }
+    });
+  }
+
+  function initThumbOnlySliders() {
+    var controls = document.querySelectorAll('[data-slider-for]');
+    controls.forEach(function (control) {
+      var inputId = control.getAttribute('data-slider-for');
+      var input = document.getElementById(inputId);
+      var rail = control.querySelector('.slider-thumb-rail');
+      var thumb = control.querySelector('[data-slider-thumb]');
+      if (!input || !rail || !thumb) return;
+
+      var activeDrag = null;
+
+      function emitValue(nextVal) {
+        if (String(nextVal) !== input.value && nextVal !== parseFloat(input.value)) {
+          input.value = String(nextVal);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+
+      thumb.addEventListener('pointerdown', function (event) {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        var min = parseFloat(input.min);
+        var max = parseFloat(input.max);
+        var step = parseFloat(input.step) || 1;
+        var currentVal = parseFloat(input.value);
+        var railWidth = Math.max(1, rail.getBoundingClientRect().width);
+
+        activeDrag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startVal: isNaN(currentVal) ? min : currentVal,
+          min: min,
+          max: max,
+          step: step,
+          railWidth: railWidth,
+          activated: false
+        };
+
+        thumb.focus({ preventScroll: true });
+        if (typeof thumb.setPointerCapture === 'function') {
+          try {
+            thumb.setPointerCapture(event.pointerId);
+          } catch (e) {
+            // Ignore pointer capture errors.
+          }
+        }
+      });
+
+      thumb.addEventListener('pointermove', function (event) {
+        if (!activeDrag || event.pointerId !== activeDrag.pointerId) return;
+        var dx = event.clientX - activeDrag.startX;
+        if (!activeDrag.activated) {
+          if (Math.abs(dx) < 3) return;
+          activeDrag.activated = true;
+          thumb.classList.add('is-dragging');
+          control.classList.add('is-dragging');
+        }
+
+        var span = activeDrag.max - activeDrag.min;
+        var rawNext = activeDrag.startVal + (dx / activeDrag.railWidth) * span;
+        var snapped = window.TTSEngine.snapRangeValue(
+          rawNext,
+          activeDrag.min,
+          activeDrag.max,
+          activeDrag.step
+        );
+        emitValue(snapped);
+      });
+
+      function endDrag(event) {
+        if (!activeDrag) return;
+        if (event && typeof event.pointerId === 'number' && event.pointerId !== activeDrag.pointerId) {
+          return;
+        }
+        var pointerId = activeDrag.pointerId;
+        activeDrag = null;
+        thumb.classList.remove('is-dragging');
+        control.classList.remove('is-dragging');
+        if (typeof thumb.releasePointerCapture === 'function') {
+          try {
+            if (thumb.hasPointerCapture && thumb.hasPointerCapture(pointerId)) {
+              thumb.releasePointerCapture(pointerId);
+            }
+          } catch (e) {
+            // Ignore pointer release errors.
+          }
+        }
+      }
+
+      thumb.addEventListener('pointerup', endDrag);
+      thumb.addEventListener('pointercancel', endDrag);
+      thumb.addEventListener('lostpointercapture', endDrag);
+
+      thumb.addEventListener('keydown', function (event) {
+        var min = parseFloat(input.min);
+        var max = parseFloat(input.max);
+        var step = parseFloat(input.step) || 1;
+        var currentVal = parseFloat(input.value);
+        if (isNaN(currentVal)) currentVal = min;
+
+        var nextVal = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+          nextVal = currentVal + step;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+          nextVal = currentVal - step;
+        } else if (event.key === 'PageUp') {
+          nextVal = currentVal + step * 5;
+        } else if (event.key === 'PageDown') {
+          nextVal = currentVal - step * 5;
+        } else if (event.key === 'Home') {
+          nextVal = min;
+        } else if (event.key === 'End') {
+          nextVal = max;
+        } else {
+          return;
+        }
+
+        event.preventDefault();
+        emitValue(window.TTSEngine.snapRangeValue(nextVal, min, max, step));
+      });
     });
   }
 
@@ -1081,6 +1242,7 @@
 
     syncSettingsUI();
     refreshStatsAndChunks();
+    initThumbOnlySliders();
     bindEvents();
     initScrollReveals();
     initWordReveal();

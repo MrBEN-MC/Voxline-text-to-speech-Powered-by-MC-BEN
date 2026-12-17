@@ -107,4 +107,29 @@ var unbrokenChunks = engine.splitTextIntoChunks(unbroken, 120);
 assert.strictEqual(unbrokenChunks.length, 5);
 assert.strictEqual(unbrokenChunks.map(function (c) { return c.text; }).join(''), unbroken);
 
+// 7. Default voice prefers en-US even when an ar-AE voice is marked default or first alphabetically
+var mixedVoices = [
+  { name: 'Microsoft Fatima Online (Natural) - Arabic (United Arab Emirates)', lang: 'ar-AE', voiceURI: 'ar-ae-fatima', default: true, localService: false },
+  { name: 'Albert', lang: 'en_US', voiceURI: 'albert', default: false, localService: true },
+  { name: 'Bells', lang: 'en-US', voiceURI: 'bells', default: false, localService: true },
+  { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', default: false, localService: true },
+  { name: 'Samantha', lang: 'en-US', voiceURI: 'samantha', default: false, localService: true }
+];
+var pickedDefault = engine.pickPreferredVoice(mixedVoices);
+assert.strictEqual(pickedDefault.voiceURI, 'samantha');
+
+// When only non-English voices are available (e.g., filtered to Arabic), respect browser default
+var arabicOnly = [
+  { name: 'Majed', lang: 'ar-001', voiceURI: 'majed', default: false, localService: true },
+  { name: 'Fatima', lang: 'ar-AE', voiceURI: 'fatima', default: true, localService: false }
+];
+assert.strictEqual(engine.pickPreferredVoice(arabicOnly).voiceURI, 'fatima');
+
+// 8. Range snapping clamps and eliminates floating-point drift
+assert.strictEqual(engine.snapRangeValue(0.6500000000000001, 0.5, 2.0, 0.05), 0.65);
+assert.strictEqual(engine.snapRangeValue(-1, 0, 1, 0.05), 0);
+assert.strictEqual(engine.snapRangeValue(999, 0, 800, 50), 800);
+assert.strictEqual(engine.snapRangeValue(174, 0, 800, 50), 150);
+assert.strictEqual(engine.snapRangeValue(176, 0, 800, 50), 200);
+
 console.log('All TTSEngine tests passed! Huge chunks:', hugeStats.chunkCount, 'words:', hugeStats.words);

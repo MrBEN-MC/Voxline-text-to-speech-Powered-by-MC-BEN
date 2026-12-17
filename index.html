@@ -151,7 +151,7 @@
           </header>
 
           <div class="studio-shell intro-stage-studio">
-            <!-- Left Panel: Script Input + Voice Customization -->
+            <!-- Left Panel: Script Input + Playback & Live Subtitles -->
             <div class="studio-panel intro-stage-left">
               <div class="panel-header">
                 <h2 class="title-2" style="margin: 0;">Script input</h2>
@@ -230,19 +230,19 @@
               <div class="stats-grid" aria-label="Text statistics">
                 <div class="stat-card">
                   <span class="stat-label caption-4">Words</span>
-                  <span class="stat-value title-3 mono-value" id="stat-words">0</span>
+                  <span class="stat-value caption-3 mono-value" id="stat-words">0</span>
                 </div>
                 <div class="stat-card">
                   <span class="stat-label caption-4">Characters</span>
-                  <span class="stat-value title-3 mono-value" id="stat-chars">0</span>
+                  <span class="stat-value caption-3 mono-value" id="stat-chars">0</span>
                 </div>
                 <div class="stat-card">
                   <span class="stat-label caption-4">Segments</span>
-                  <span class="stat-value title-3 mono-value" id="stat-chunks">0</span>
+                  <span class="stat-value caption-3 mono-value" id="stat-chunks">0</span>
                 </div>
                 <div class="stat-card">
                   <span class="stat-label caption-4">Estimated time</span>
-                  <span class="stat-value title-3 mono-value" id="stat-duration">0s</span>
+                  <span class="stat-value caption-3 mono-value" id="stat-duration">0s</span>
                 </div>
               </div>
 
@@ -254,68 +254,210 @@
                 <span id="status-message"></span>
               </div>
 
-              <!-- Voice Customization grouped on the same side -->
-              <section class="subpanel-card" aria-label="Voice customization">
+              <!-- Playback & Live Subtitles grouped below Script Input -->
+              <section class="subpanel-card" aria-label="Playback and live subtitles">
                 <div class="panel-header">
                   <div style="display: inline-flex; align-items: center; gap: var(--space-75);">
                     <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
                       <path
-                        d="M128 112v104m0-176v40m72 80v56m0-176v88M56 152v64m0-176v80M32 120h48m24-40h48m24 80h48"
+                        d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64"
                         stroke="currentColor"
                         stroke-width="18"
                         stroke-linecap="round"
+                        stroke-linejoin="round"
                       />
                     </svg>
-                    <h2 class="title-2" style="margin: 0;">Voice customization</h2>
+                    <h2 class="title-2" style="margin: 0;">Playback &amp; live subtitles</h2>
                   </div>
+                  <span class="caption-4" id="playback-state-label" style="color: var(--text-muted);">Ready to read</span>
+                </div>
 
-                  <div class="toolbar-group">
-                    <button type="button" class="btn btn-secondary button-sm" id="btn-test-voice">
+                <!-- Playback Dock -->
+                <div class="playback-dock">
+                  <div class="playback-actions">
+                    <button type="button" class="btn btn-primary button-md" id="btn-play">
+                      <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true" id="icon-play">
+                        <path
+                          d="M72 48l136 80-136 80V48z"
+                          stroke="currentColor"
+                          stroke-width="18"
+                          stroke-linejoin="round"
+                          fill="currentColor"
+                        />
+                      </svg>
+                      <span id="btn-play-label">Play audio</span>
+                    </button>
+
+                    <button type="button" class="btn btn-secondary button-md" id="btn-pause" disabled>
+                      <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                        <rect x="64" y="48" width="44" height="160" rx="8" fill="currentColor" />
+                        <rect x="148" y="48" width="44" height="160" rx="8" fill="currentColor" />
+                      </svg>
+                      <span>Pause</span>
+                    </button>
+
+                    <button type="button" class="btn btn-ghost button-md" id="btn-stop" disabled>
+                      <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                        <rect x="56" y="56" width="144" height="144" rx="12" fill="currentColor" />
+                      </svg>
+                      <span>Stop</span>
+                    </button>
+
+                    <button type="button" class="btn btn-ghost button-sm" id="btn-prev" disabled aria-label="Previous segment">
                       <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
                         <path
-                          d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64"
+                          d="M56 56v144M200 56l-112 72 112 72V56z"
                           stroke="currentColor"
                           stroke-width="18"
                           stroke-linecap="round"
                           stroke-linejoin="round"
                         />
                       </svg>
-                      <span>Preview voice</span>
+                      <span>Previous</span>
                     </button>
 
-                    <button type="button" class="btn btn-ghost button-sm" id="btn-reset-settings">
-                      <span>Reset</span>
+                    <button type="button" class="btn btn-ghost button-sm" id="btn-next" disabled aria-label="Next segment">
+                      <span>Next</span>
+                      <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                        <path
+                          d="M200 56v144M56 56l112 72-112 72V56z"
+                          stroke="currentColor"
+                          stroke-width="18"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
                     </button>
+                  </div>
+
+                  <div class="progress-row">
+                    <div class="progress-meta caption-4">
+                      <span>Progress</span>
+                      <span class="mono-value" id="chunk-progress-label">Segment 0 of 0</span>
+                    </div>
+                    <div
+                      class="progress-track"
+                      id="progress-track"
+                      role="progressbar"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                      aria-label="Speech playback progress"
+                    >
+                      <div class="progress-fill" id="progress-fill"></div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="controls-grid">
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="language-filter" class="control-label title-4">Language filter</label>
-                      <span class="caption-4 mono-value" id="voice-count-readout">0 voices</span>
-                    </div>
-                    <select id="language-filter" class="select-field">
-                      <option value="all">All available languages</option>
-                    </select>
+                <!-- Live Subtitles Stage -->
+                <div class="live-reader-box subtitle-stage" aria-live="polite">
+                  <div class="empty-state" id="reader-empty-state">
+                    <span class="title-3" style="color: var(--text-primary);">Live subtitles appear here</span>
+                    <span class="body-3">
+                      Paste your text above, load a plain text or Markdown file, or try the sample script, then press Play audio.
+                    </span>
                   </div>
 
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="voice-select" class="control-label title-4">Voice</label>
+                  <div class="active-state" id="reader-active-state" hidden>
+                    <div class="live-reader-label caption-4">
+                      <span>Live subtitles</span>
+                      <span class="mono-value" id="active-segment-badge">1 of 1</span>
                     </div>
-                    <div id="voice-skeleton" class="skeleton-block" aria-hidden="true"></div>
-                    <div id="voice-select-wrap" class="voice-select-wrap" hidden>
-                      <select id="voice-select" class="select-field"></select>
+
+                    <div class="subtitle-carousel" id="subtitle-carousel">
+                      <button
+                        type="button"
+                        class="subtitle-slot subtitle-slot-edge"
+                        id="subtitle-prev-card"
+                        aria-label="Jump to previous subtitle segment"
+                      >
+                        <span class="subtitle-slot-tag caption-5">Previous</span>
+                        <span class="subtitle-slot-text body-5" id="prev-segment-text"></span>
+                      </button>
+
+                      <div class="subtitle-slot subtitle-slot-current" id="subtitle-current-card">
+                        <span class="subtitle-slot-tag caption-4">Now speaking</span>
+                        <p class="live-reader-text heading-6" id="active-segment-text"></p>
+                      </div>
+
+                      <button
+                        type="button"
+                        class="subtitle-slot subtitle-slot-edge"
+                        id="subtitle-next-card"
+                        aria-label="Jump to next subtitle segment"
+                      >
+                        <span class="subtitle-slot-tag caption-5">Upcoming</span>
+                        <span class="subtitle-slot-text body-5" id="next-segment-text"></span>
+                      </button>
                     </div>
                   </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Right Panel: Voice Customization -->
+            <aside class="studio-panel voice-panel intro-stage-right" aria-label="Voice customization">
+              <div class="panel-header">
+                <div style="display: inline-flex; align-items: center; gap: var(--space-75);">
+                  <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                    <path
+                      d="M128 112v104m0-176v40m72 80v56m0-176v88M56 152v64m0-176v80M32 120h48m24-40h48m24 80h48"
+                      stroke="currentColor"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <h2 class="title-2" style="margin: 0;">Voice customization</h2>
+                </div>
+
+                <div class="toolbar-group">
+                  <button type="button" class="btn btn-secondary button-sm" id="btn-test-voice">
+                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                      <path
+                        d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64"
+                        stroke="currentColor"
+                        stroke-width="18"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Preview voice</span>
+                  </button>
+
+                  <button type="button" class="btn btn-ghost button-sm" id="btn-reset-settings">
+                    <span>Reset</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="controls-grid">
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="language-filter" class="control-label title-4">Language filter</label>
+                    <span class="caption-4 mono-value" id="voice-count-readout">0 voices</span>
+                  </div>
+                  <select id="language-filter" class="select-field">
+                    <option value="all">All available languages</option>
+                  </select>
                 </div>
 
                 <div class="control-group">
                   <div class="control-header">
-                    <label for="rate-slider" class="control-label title-4">Speaking speed</label>
-                    <span class="control-readout title-4 mono-value" id="rate-readout">1.00x</span>
+                    <label for="voice-select" class="control-label title-4">Voice</label>
                   </div>
+                  <div id="voice-skeleton" class="skeleton-block" aria-hidden="true"></div>
+                  <div id="voice-select-wrap" class="voice-select-wrap" hidden>
+                    <select id="voice-select" class="select-field"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-header">
+                  <label for="rate-thumb" id="rate-label" class="control-label title-4">Speaking speed</label>
+                  <span class="control-readout title-4 mono-value" id="rate-readout">1.00x</span>
+                </div>
+                <div class="slider-control" data-slider-for="rate-slider">
                   <input
                     id="rate-slider"
                     type="range"
@@ -323,23 +465,44 @@
                     max="2.0"
                     step="0.05"
                     value="1.0"
-                    class="range-slider"
+                    class="range-slider-native"
+                    tabindex="-1"
+                    aria-hidden="true"
                   />
-                  <div class="chip-row" aria-label="Speed presets">
-                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="0.8">0.8x</button>
-                    <button type="button" class="btn btn-chip button-xsm rate-preset is-selected" data-rate="1.0">1.0x</button>
-                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.25">1.25x</button>
-                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.5">1.5x</button>
-                    <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.75">1.75x</button>
+                  <div class="slider-track" aria-hidden="true">
+                    <div class="slider-fill" data-slider-fill></div>
+                  </div>
+                  <div class="slider-thumb-rail">
+                    <button
+                      type="button"
+                      class="slider-thumb"
+                      id="rate-thumb"
+                      role="slider"
+                      aria-labelledby="rate-label"
+                      aria-valuemin="0.5"
+                      aria-valuemax="2.0"
+                      aria-valuenow="1.0"
+                      aria-valuetext="1.00x"
+                      data-slider-thumb
+                    ></button>
                   </div>
                 </div>
+                <div class="chip-row" aria-label="Speed presets">
+                  <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="0.8">0.8x</button>
+                  <button type="button" class="btn btn-chip button-xsm rate-preset is-selected" data-rate="1.0">1.0x</button>
+                  <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.25">1.25x</button>
+                  <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.5">1.5x</button>
+                  <button type="button" class="btn btn-chip button-xsm rate-preset" data-rate="1.75">1.75x</button>
+                </div>
+              </div>
 
-                <div class="controls-grid">
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="pitch-slider" class="control-label title-4">Voice pitch</label>
-                      <span class="control-readout title-4 mono-value" id="pitch-readout">1.00</span>
-                    </div>
+              <div class="controls-grid">
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="pitch-thumb" id="pitch-label" class="control-label title-4">Voice pitch</label>
+                    <span class="control-readout title-4 mono-value" id="pitch-readout">1.00</span>
+                  </div>
+                  <div class="slider-control" data-slider-for="pitch-slider">
                     <input
                       id="pitch-slider"
                       type="range"
@@ -347,15 +510,36 @@
                       max="2.0"
                       step="0.05"
                       value="1.0"
-                      class="range-slider"
+                      class="range-slider-native"
+                      tabindex="-1"
+                      aria-hidden="true"
                     />
-                  </div>
-
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="volume-slider" class="control-label title-4">Volume</label>
-                      <span class="control-readout title-4 mono-value" id="volume-readout">100%</span>
+                    <div class="slider-track" aria-hidden="true">
+                      <div class="slider-fill" data-slider-fill></div>
                     </div>
+                    <div class="slider-thumb-rail">
+                      <button
+                        type="button"
+                        class="slider-thumb"
+                        id="pitch-thumb"
+                        role="slider"
+                        aria-labelledby="pitch-label"
+                        aria-valuemin="0.5"
+                        aria-valuemax="2.0"
+                        aria-valuenow="1.0"
+                        aria-valuetext="1.00"
+                        data-slider-thumb
+                      ></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="volume-thumb" id="volume-label" class="control-label title-4">Volume</label>
+                    <span class="control-readout title-4 mono-value" id="volume-readout">100%</span>
+                  </div>
+                  <div class="slider-control" data-slider-for="volume-slider">
                     <input
                       id="volume-slider"
                       type="range"
@@ -363,17 +547,38 @@
                       max="1"
                       step="0.05"
                       value="1"
-                      class="range-slider"
+                      class="range-slider-native"
+                      tabindex="-1"
+                      aria-hidden="true"
                     />
+                    <div class="slider-track" aria-hidden="true">
+                      <div class="slider-fill" data-slider-fill></div>
+                    </div>
+                    <div class="slider-thumb-rail">
+                      <button
+                        type="button"
+                        class="slider-thumb"
+                        id="volume-thumb"
+                        role="slider"
+                        aria-labelledby="volume-label"
+                        aria-valuemin="0"
+                        aria-valuemax="1"
+                        aria-valuenow="1"
+                        aria-valuetext="100%"
+                        data-slider-thumb
+                      ></button>
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div class="controls-grid">
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="pause-slider" class="control-label title-4">Pause between segments</label>
-                      <span class="control-readout title-4 mono-value" id="pause-readout">150ms</span>
-                    </div>
+              <div class="controls-grid">
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="pause-thumb" id="pause-label" class="control-label title-4">Pause between segments</label>
+                    <span class="control-readout title-4 mono-value" id="pause-readout">150ms</span>
+                  </div>
+                  <div class="slider-control" data-slider-for="pause-slider">
                     <input
                       id="pause-slider"
                       type="range"
@@ -381,172 +586,51 @@
                       max="800"
                       step="50"
                       value="150"
-                      class="range-slider"
+                      class="range-slider-native"
+                      tabindex="-1"
+                      aria-hidden="true"
                     />
-                  </div>
-
-                  <div class="control-group">
-                    <div class="control-header">
-                      <label for="chunk-size-select" class="control-label title-4">Segment length</label>
+                    <div class="slider-track" aria-hidden="true">
+                      <div class="slider-fill" data-slider-fill></div>
                     </div>
-                    <select id="chunk-size-select" class="select-field">
-                      <option value="160">Short segments (160 chars)</option>
-                      <option value="220" selected>Balanced segments (220 chars)</option>
-                      <option value="280">Long segments (280 chars)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <label class="toggle-row" for="clean-markdown-toggle">
-                  <div>
-                    <div class="title-4">Clean Markdown formatting</div>
-                    <div class="caption-4" style="color: var(--text-muted);">
-                      Skips heading hashes and table dividers aloud
+                    <div class="slider-thumb-rail">
+                      <button
+                        type="button"
+                        class="slider-thumb"
+                        id="pause-thumb"
+                        role="slider"
+                        aria-labelledby="pause-label"
+                        aria-valuemin="0"
+                        aria-valuemax="800"
+                        aria-valuenow="150"
+                        aria-valuetext="150ms"
+                        data-slider-thumb
+                      ></button>
                     </div>
                   </div>
-                  <input type="checkbox" id="clean-markdown-toggle" class="toggle-checkbox" checked />
-                </label>
-              </section>
-            </div>
-
-            <!-- Right Panel: Playback Controls + Live Subtitles -->
-            <aside class="studio-panel playback-panel intro-stage-right" aria-label="Playback and live subtitles">
-              <div class="panel-header">
-                <div style="display: inline-flex; align-items: center; gap: var(--space-75);">
-                  <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                    <path
-                      d="M80 152H40a16 16 0 0 1-16-16v-16a16 16 0 0 1 16-16h40l64-56v160Zm112-56a48 48 0 0 1 0 64"
-                      stroke="currentColor"
-                      stroke-width="18"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                  <h2 class="title-2" style="margin: 0;">Playback &amp; live subtitles</h2>
-                </div>
-                <span class="caption-4" id="playback-state-label" style="color: var(--text-muted);">Ready to read</span>
-              </div>
-
-              <!-- Playback Dock -->
-              <div class="playback-dock">
-                <div class="playback-actions">
-                  <button type="button" class="btn btn-primary button-md" id="btn-play">
-                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true" id="icon-play">
-                      <path
-                        d="M72 48l136 80-136 80V48z"
-                        stroke="currentColor"
-                        stroke-width="18"
-                        stroke-linejoin="round"
-                        fill="currentColor"
-                      />
-                    </svg>
-                    <span id="btn-play-label">Play audio</span>
-                  </button>
-
-                  <button type="button" class="btn btn-secondary button-md" id="btn-pause" disabled>
-                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                      <rect x="64" y="48" width="44" height="160" rx="8" fill="currentColor" />
-                      <rect x="148" y="48" width="44" height="160" rx="8" fill="currentColor" />
-                    </svg>
-                    <span>Pause</span>
-                  </button>
-
-                  <button type="button" class="btn btn-ghost button-md" id="btn-stop" disabled>
-                    <svg width="18" height="18" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                      <rect x="56" y="56" width="144" height="144" rx="12" fill="currentColor" />
-                    </svg>
-                    <span>Stop</span>
-                  </button>
-
-                  <button type="button" class="btn btn-ghost button-sm" id="btn-prev" disabled aria-label="Previous segment">
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                      <path
-                        d="M56 56v144M200 56l-112 72 112 72V56z"
-                        stroke="currentColor"
-                        stroke-width="18"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <span>Previous</span>
-                  </button>
-
-                  <button type="button" class="btn btn-ghost button-sm" id="btn-next" disabled aria-label="Next segment">
-                    <span>Next</span>
-                    <svg width="16" height="16" viewBox="0 0 256 256" fill="none" aria-hidden="true">
-                      <path
-                        d="M200 56v144M56 56l112 72-112 72V56z"
-                        stroke="currentColor"
-                        stroke-width="18"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </button>
                 </div>
 
-                <div class="progress-row">
-                  <div class="progress-meta caption-4">
-                    <span>Progress</span>
-                    <span class="mono-value" id="chunk-progress-label">Segment 0 of 0</span>
+                <div class="control-group">
+                  <div class="control-header">
+                    <label for="chunk-size-select" class="control-label title-4">Segment length</label>
                   </div>
-                  <div
-                    class="progress-track"
-                    id="progress-track"
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                    aria-label="Speech playback progress"
-                  >
-                    <div class="progress-fill" id="progress-fill"></div>
-                  </div>
+                  <select id="chunk-size-select" class="select-field">
+                    <option value="160">Short segments (160 chars)</option>
+                    <option value="220" selected>Balanced segments (220 chars)</option>
+                    <option value="280">Long segments (280 chars)</option>
+                  </select>
                 </div>
               </div>
 
-              <!-- Live Subtitles Stage -->
-              <div class="live-reader-box subtitle-stage" aria-live="polite">
-                <div class="empty-state" id="reader-empty-state">
-                  <span class="title-3" style="color: var(--text-primary);">Live subtitles appear here</span>
-                  <span class="body-3">
-                    Paste your text on the left, load a plain text or Markdown file, or try the sample script, then press Play audio.
-                  </span>
-                </div>
-
-                <div class="active-state" id="reader-active-state" hidden>
-                  <div class="live-reader-label caption-4">
-                    <span>Live subtitles</span>
-                    <span class="mono-value" id="active-segment-badge">1 of 1</span>
-                  </div>
-
-                  <div class="subtitle-carousel" id="subtitle-carousel">
-                    <button
-                      type="button"
-                      class="subtitle-slot subtitle-slot-edge"
-                      id="subtitle-prev-card"
-                      aria-label="Jump to previous subtitle segment"
-                    >
-                      <span class="subtitle-slot-tag caption-5">Previous</span>
-                      <span class="subtitle-slot-text body-5" id="prev-segment-text"></span>
-                    </button>
-
-                    <div class="subtitle-slot subtitle-slot-current" id="subtitle-current-card">
-                      <span class="subtitle-slot-tag caption-4">Now speaking</span>
-                      <p class="live-reader-text heading-6" id="active-segment-text"></p>
-                    </div>
-
-                    <button
-                      type="button"
-                      class="subtitle-slot subtitle-slot-edge"
-                      id="subtitle-next-card"
-                      aria-label="Jump to next subtitle segment"
-                    >
-                      <span class="subtitle-slot-tag caption-5">Upcoming</span>
-                      <span class="subtitle-slot-text body-5" id="next-segment-text"></span>
-                    </button>
+              <label class="toggle-row" for="clean-markdown-toggle">
+                <div>
+                  <div class="title-4">Clean Markdown formatting</div>
+                  <div class="caption-4" style="color: var(--text-muted);">
+                    Skips heading hashes and table dividers aloud
                   </div>
                 </div>
-              </div>
+                <input type="checkbox" id="clean-markdown-toggle" class="toggle-checkbox" checked />
+              </label>
             </aside>
           </div>
         </div>
@@ -709,7 +793,7 @@
                   <div class="guide-step-copy">
                     <h4 class="title-3" style="margin: 0;">Control reading and subtitles</h4>
                     <p class="body-6" style="margin: 0; color: var(--text-secondary);">
-                      Press Play audio on the right panel to begin. Pause, resume, or stop reading, click along the Progress bar, or click the Previous and Upcoming subtitle cards to jump segments immediately.
+                      Press Play audio under Playback &amp; live subtitles to begin. Pause, resume, or stop reading, click along the Progress bar, or click the Previous and Upcoming subtitle cards to jump segments immediately.
                     </p>
                   </div>
                 </li>

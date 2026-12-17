@@ -24,3 +24,17 @@ Run the unit tests with Node.js:
 npm test
 ```
 
+## Publishing to GitHub Pages
+
+1. Create a new empty repository on GitHub (for example, `voxline-tts`).
+2. Push this directory to your repository:
+
+```bash
+git config user.name "Your Name"
+git config user.email "you@example.com"
+git commit -m "Initial commit: Voxline powered by MC BEN"
+git remote add origin https://github.com/<your-username>/<your-repo>.git
+git push -u origin main
+```
+
+3. On GitHub, open **Settings -> Pages**, choose **Deploy from a branch**, select **`main`** and **`/ (root)`**, and click **Save**. (`.nojekyll` is already included for instant static hosting.)
